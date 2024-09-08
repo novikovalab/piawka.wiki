@@ -23,5 +23,4 @@ Other features are
  * [[Known issues]]
  * [[References]]
  * [[Alternatives]]
- * [[Citing piawka]]
 
