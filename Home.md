@@ -17,7 +17,7 @@ Other features are
 `piawka` is written in the (very underappreciated) `awk` language, which allows processing text files at near the speed of `C` but with way less convoluted code and ensures freedom of many dependencies and compilation issues. For effective parallelization and random access to the files, we suggest using it together with the amazing tools of `GNU Parallel` and `tabix`.
 
  * [`piawka` philosophy]()
- * [Available statistics]()
+ * [[Available statistics]]
  * [Installation]()
  * [Usage]()
     * [Input files]()
