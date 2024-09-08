@@ -64,7 +64,7 @@ Here are examples of useful `parallel` options to be passed as `-a parallel_opti
 
 Check the [`parallel` tutorial](https://www.gnu.org/software/parallel/parallel_tutorial.html) for more details on GNU `parallel`.
 
-### Output
+# Output
 
 `piawka` outputs a long-format table with no header and following columns:
 
