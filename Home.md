@@ -14,7 +14,7 @@ Other features are
  - **fast** (and can be parallelized with GNU `parallel` -- see [Usage](#usage))
  - includes additional **useful stuff** : Fst, Tajima's D-like statistic (with missing data correction), Ronfort's rho (useful for inter-ploidy divergence comparisons)
 
-`piawka` is written in the (very underappreciated) `awk` language, which allows processing text files at near the speed of `C` but with way less convoluted code and ensures freedom of many dependencies and compilation issues. For effective parallelization and random access to the files, we suggest using it together with the amazing tools of `GNU Parallel` and `tabix`.
+`piawka` is written in the (very underappreciated) language of `awk`. It is fast and user-friendly at processing text tables, ensuring freedom of many dependencies and compilation issues. Recent advancements of GNU `awk` implementation, `gawk`, allow going beyond one-liner programs due to modularity and interface for writing C extensions.
 
  * [[Available statistics]]
  * [[Installation]]
