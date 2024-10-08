@@ -2,7 +2,7 @@ You can try `piawka` with the (part of) genomic variant data we made for Siberia
 
 The following lazy time tests were run on a Lenovo laptop with a 12th gen Core i7 and an SSD (it matters because `piawka` performance is often IO-bound). Software versions: `gawk==5.3.1, tabix==1.21`.
 
-### Single-threaded execution (pure AWK)
+### Single-threaded execution
 
 In the most simple case, one would calculate summary pi and Dxy for each group and combination of groups for the entire region covered by the VCF file using site-weighted pi like this:
 
