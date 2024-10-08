@@ -1,1 +1,1 @@
- - `piawka v0.7.9` and above segfaults when executed by `mawk v1.2`. Updating `mawk` solves it.
+ - `piawka` `v0.7.9` and `0.7.10` segfault when executed by `mawk v1.2`. Updating `mawk` solves it.
