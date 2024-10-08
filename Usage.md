@@ -1,25 +1,29 @@
 # Basic usage
 
-To get help, run `piawka` without any arguments:
-
-```bash
-piawka
-```
-
-`piawka` works with decompressed VCF files. The easiest way to use it is streaming the VCF file via stdin:
-
-```bash
-piawka [OPTIONS] groups_file <( zcat file.vcf.gz ) > piawka_pi-dxy.tsv
-```
-
-If you want to parallelize the counting and have GNU parallel installed, try our wrapper script:
-
-```bash
-# Parallelize VCF reading and count summary statistics for entire file
-piawka_par.sh -a parallel_options -g groups_file -p piawka_options -v vcf_gz
-
-# Split VCF by BED regions and count stats for each region in parallel
-piawka_par.sh -a parallel_options -g groups_file -p piawka_options -v vcf_gz -b bed_file
+```console
+$ piawka
+piawka v0.8.1
+Usage:
+piawka -g groups_tsv -v vcf_gz [OPTIONS]
+Options:
+-1, --persite       output values for each site
+-a, --all           output more cols: numerator, denominator, nGeno, nMiss
+-b, --bed <arg>     BED file with regions to be analyzed
+-B, --targets <arg> BED file with targets (faster than -b for numerous small regions)
+-D, --nodxy         do not output Dxy (and other pairwise metrics)
+-f, --fst           output Hudson Fst
+-F, --fstwc         output Weir and Cockerham Fst instead
+-g, --groups <arg>  2-columns sample ID / group ID TSV file
+-h, --help          show this help message
+-H, --het           output only per-sample pi = heterozygosity
+-j, --jobs <arg>    number of parallel jobs to run
+-m, --mult          use multiallelic sites
+-M, --miss          max share of missing GT per group at site
+-P, --nopi          do not output pi values
+-r, --rho           output Ronfort's rho
+-t, --tajimalike    output Tajima's D-like stat (manages missing data but isn't a test)
+-T, --tajima        output vanilla Tajima's D instead (sensitive to missing data)
+-v, --vcf <arg>     gzipped and tabixed VCF file
 ```
 
 See [Options](#options) and [Examples](#example-data) for further details.
@@ -31,42 +35,28 @@ See [Options](#options) and [Examples](#example-data) for further details.
 
 # Options
 
-Options are provided as KEY=value pairs (no spaces around the `=` sign!) before input files. Flags can be set to 1 (true) or 0 (false). Following options exist:
-
- - `DXY=1` (default): output Dxy values along with pi values.
- - `PIXY=1` (default) : use the missingness-based site weighting as in [`pixy`](https://github.com/ksamuk/pixy). Might be better for groups with lots (>10%) of missing data according to [this paper](https://doi.org/10.1111/1755-0998.13707). `piawka` results might be slightly different (and more precise) because here we also make use of sites marked as multiallelic if they have two alleles in a given group. Full convergence with `pixy` can be enforced by filtering out multiallelic sites before running `piawka` (e.g. `bcftools view -M2 file.vcf.gz`), or I can make it an option if there is demand for that.
- - `MULT=1` (experimental) : counts pi and Dxy including multiallelic sites. Default is biallelic sites only. **Note that behavior of multiallelic sites diversity is less well-described, use at own risk!**
- - `PERSITE=1` : returns per-site estimates instead of default VCF-wide average. Note that adding `PIXY=0` will not make any difference in this case.
- - `LOCUS="locus_name"` : the name of the locus in the output. Meaningless with `PERSITE=1`. Default is "chr\_start\_end" for each chromosome encountered.
- - `HET=1` : output heterozygosity, i.e. within-sample pi values. All samples present in the first column of `groups_file` are used, the second column is ignored. Same is running `piawka DXY=0` with single-sample groups but much more efficient. Ignores `DXY=1`.
- - `FST=XXX` or `FST=1` (experimental) : output Fst values for population pairs. Sets `DXY=1`. **Note that Fst behavior is less well-described in presence of missing data!** Therefore, consider comparing results with `PIXY=0` and `PIXY=1`. Following alternatives exist: 
-    - `HUD` (default) -- Hudson (1992) after Bhatia et al. (2013);
-    - `WC` -- Weir and Cockerham (1984) as interpreted by Bhatia et al. (2013).
- - `MIS=0.5` : maximum share of missing data at a site for a group to be considered. Supposed to be a number between 0 and 1; default 0.5 if `PIXY=0` and 1 otherwise.
- - `VERBOSE=1` : appends numerator, denominator, nGenotypes and nMissing to output as 8th-11th columns respectively. For pi and Dxy with `PIXY=0`, numerator is the sum of metric values across the VCF and denominator = nUsed.
- - `NSITES=1000` : length of the analyzed locus. Knowing it is useful to check the genotyping quality at the locus. By default it is guessed from the VCF CHROM and POS fields, but it can be also passed via command line to improve accuracy when some VCF lines are expected to be missing.
- - `TAJLIKE=1` (experimental): calculate Tajima's D-like statistic. With `MIS=0` it is identical to Tajima's D calculated over sites with no missing data. It corrects for missing data using [Ferretti](http://dx.doi.org/10.1534/genetics.112.139949)-like adjustment of theta-W and differences in expected numbers of segregating sites under different sample sizes as derived by Tajima. The result seems to be centered around the "true" Tajima's D value under a broad range of missing data percentages, but its variance should be broader. Thus, statistical significance of deviation is harder to estimate (maybe jackknife/bootstrap?) **Not to be used with mixed-ploidy groups!** 
- - `RHO=1` : calculates Ronfort (1998)'s $\rho$, a ploidy-corrected divergence metric that is best fit for comparing different-ploidy populations. **Not to be used with mixed-ploidy groups!** 
-
-Helper `parallel` script `piawka_par.sh` accepts following options:
-
-- `-a parallel_options` : a string of space-separated options for GNU parallel (e.g. `-a "-j20"`)
-- `-b bed_file` : the BED file with regions to analyze in parallel jobs.
-              If it contains 4+ columns, the 4th is passed as the locus name (LOCUS) to piawka.
- - `-g grp_file` : the groups file for `piawka`.
- - `-p piawka_options` : a string of space-separated options for piawka (e.g. -p "PIXY=1 MULT=1"). *Note that with `piawka_par.sh` the LOCUS value, if provided, will be overridden.* With `piawka_par.sh`, by default `LOCUS` is set to the basename of the VCF file.
- - `-v vcf_gz` : the *compressed* VCF file for `piawka`.
-
-Here are examples of useful `parallel` options to be passed as `-a parallel_options`:
-
- - `-j 20` : number of parallel jobs (defaults to available CPUs)
- - `--bar` : display progress bar (the share of processed regions) in `stderr`.
-
-Check the [`parallel` tutorial](https://www.gnu.org/software/parallel/parallel_tutorial.html) for more details on GNU `parallel`.
+ * `-1, --persite       `output values for each site (instead of region/file-wide average). Will not work for `--tajima` or `--tajimalike`.
+ * `-a, --all           `output additional 8th—11th cols: `numerator`, `denominator`, `nGeno`, `nMiss`. Automatically turned on for multi-threaded analysis withough regions specified, because this is the only way for accurate integration of several outputs.
+ * `-b, --bed <arg>     `BED file with regions to be analyzed
+ * `-B, --targets <arg> `BED file with targets (faster than -b for numerous small regions)
+ * `-D, --nodxy         `do not output Dxy (and other pairwise metrics)
+ * `-f, --fst           `output Fst values for population pairs (Hudson (1992) after Bhatia et al. (2013)). **Note that Fst behavior is less well-described in presence of missing data!** Therefore, consider running the analysis with different `--miss` values.
+ * `-F, --fstwc         `output Weir and Cockerham Fst (Weir and Cockerham (1984) as interpreted by Bhatia et al. (2013)). Supersedes `--fst` if toggled.
+ * `-g, --groups <arg>  `2-columns sample ID / group ID TSV file
+ * `-h, --help          `show this help message
+ * `-H, --het           `only output heterozygosity, i.e. within-sample $π$ values. All samples present in the first column of `groups_file` are used, the second column is ignored. Same is running `piawka --nodxy` with single-sample groups but much more efficient.
+ * `-j, --jobs <arg>    `number of parallel jobs to run
+ * `-m, --mult          `use multiallelic sites when calculating $π$, $D_{xy}$ and $F_{ST}$. Default is biallelic sites only (including sites that are multiallelic in the VCF as a whole but have two alleles in the given groups). **Note that behavior of multiallelic sites diversity is less well-described, use at own risk!**
+ * `-M, --miss          `maximum share of missing genotypes at a site per group. Higher-value sites are skipped. Should be a number between 0 and 1; default 1.
+ * `-P, --nopi          `do not output pi values
+ * `-r, --rho           `calculates Ronfort (1998)'s $\rho$, a ploidy-corrected divergence metric that is best fit for comparing divergence values between ploidy levels. **Not to be used in mixed-ploidy comparisons!** 
+ * `-t, --tajimalike    `calculate Tajima's D-like statistic. With `MIS=0` it is identical to Tajima's D, otherwise it corrects for missing data using [Ferretti](http://dx.doi.org/10.1534/genetics.112.139949)-like adjustment of theta-W and differences in expected numbers of segregating sites under different sample sizes as derived by Tajima. The result seems to be centered around the "true" Tajima's D value under a broad range of missing data percentages, but its variance should be broader. Thus, statistical significance of deviation is harder to estimate (maybe jackknife/bootstrap?) **Not to be used with mixed-ploidy groups!**
+ * `-T, --tajima        `output canonical Tajima's D instead (sensitive to missing data)
+ * `-v, --vcf <arg>     `gzipped and tabixed VCF file
 
 # Output
 
-`piawka` outputs a long-format table with no header and following columns:
+`piawka` outputs a long-format table with the following columns:
 
  - **locus** : either genomic position of analyzed locus or custom `LOCUS` value.
  - **nSites** : the length of the region in the analyzed VCF file. Can be passed via the `NSITES` argument.
@@ -76,9 +66,9 @@ Check the [`parallel` tutorial](https://www.gnu.org/software/parallel/parallel_t
  - **metric** : pi or dxy (or "het" for heterozygosity), average weighted or `pixy`-like
  - **value** of the metric
 
- If `VERBOSE=1` was supplied, four additional columns are appended:
+ If `--all` was supplied, four additional columns are appended:
 
  - **numerator** of the statistic
  - **denominator**
- - **nGenotypes** : total number of called sites, with a possible maximum of ploidy * n_samples * nUsed
- - **nMissing** : total number of missing genotype calls
+ - **nGeno** : total number of called sites, with a possible maximum of ploidy * n_samples * nUsed
+ - **nMiss** : total number of missing genotype calls
