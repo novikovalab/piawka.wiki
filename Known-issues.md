@@ -1,1 +1,2 @@
+ - With `piawka>=v0.8.0`, newer macOS users might get `fork()` errors when doing multiprocessing runs. Doing `export LC_ALL=C` beforehand solves it.
  - `piawka` `v0.7.9` and `0.7.10` segfault when executed by `mawk v1.2`. Updating `mawk` solves it.
