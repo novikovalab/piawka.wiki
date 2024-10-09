@@ -53,6 +53,8 @@ Several things to note:
  - the order of the output lines may be different
  - the output always has `--all` columns because they are used internally by `summarize_blks.awk`
 
+> Pro tip: multithreaded execution without `--bed` and/or `--targets` is limited in speed due to the need to traverse the entire file end to end. For best performance with large files, first make a BED file with windows covering the VCF file (e.g. with `bedtools makewindows`), add the 4th column containing the same value in all windows, then use it as the `--bed` argument and pipe `piawka` output to `summarize_blks.awk`.
+
 ### Calculation over multiple regions
 
 A common usecase is running `piawka` for a set of genomic regions (genes or windows). Having a BED file with these regions (like example `genes.bed`) at hand, this can be done like:
