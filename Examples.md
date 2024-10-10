@@ -94,9 +94,9 @@ awk -v OFS="\t" '$5==4 { sub(/:[0-9]+$/, "", $4); print $0 }' degeneracy-all-sit
 piawka -v ../alyrata_scaff_1_10000k-10500k.vcf.gz -g ../groups.tsv -B zerofolds.bed -j 5
 piawka -v ../alyrata_scaff_1_10000k-10500k.vcf.gz —g ../groups.tsv -B fourfolds.bed -j 5
 
-# very long output; last stage takes 5.3s for zerofolds.bed
+# very long output; last stage takes 1.8s for zerofolds.bed
 ```
 
 > To generate output for every single site separately, add the `--persite` argument.
 
-Note that for smaller `--targets` files it is also possible to omit the second `-b` BED file to let `piawka` aggregate the regions itself, but it might take more time.
+Note that in addition to the `--targets` file it is also possible to add the `-b` BED file to guide `piawka` how to aggregate the regions, which might result in a speedup.
