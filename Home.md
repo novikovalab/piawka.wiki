@@ -20,6 +20,7 @@ Other features are
  * [[Installation]]
  * [[Usage]]
  * [[Examples]]
+ * [[Pro tips]]
  * [[Known issues]]
  * [[References]]
  * [[Alternatives]]
