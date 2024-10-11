@@ -1,6 +1,6 @@
 You can try `piawka` with the (part of) genomic variant data we made for Siberian *Arabidopsis lyrata* populations. `alyrata_scaff_1_10000k-10500k.vcf.gz` contains data for diploids and polyploids with various amounts of missing data split into several admixture groups defined in `groups.tsv` file. There are ~0.5M sites and 4 groups.
 
-The following lazy time tests were run on a MacBook Pro M1. Software versions: `gawk==5.3.1, tabix==1.21, piawka==0.8.2`.
+The following lazy time tests were run on a MacBook Pro M1. Software versions: `gawk==5.3.1, tabix==1.21, piawka==0.8.5`.
 
 ### Single-threaded execution
 
@@ -24,7 +24,7 @@ alyrata_scaff_1_10000k-10500k.vcf.gz  500059  LE_2n             CESiberia_2n  22
 alyrata_scaff_1_10000k-10500k.vcf.gz  500059  UKScandinavia_2n  CESiberia_2n  210203  Dxy     0.0127778
 alyrata_scaff_1_10000k-10500k.vcf.gz  500059  UKScandinavia_2n  PUWS_4n       210950  Dxy     0.0124935
 
-# took 17s
+# took 15.7s
 ```
 
 ### Parallel execution
@@ -44,7 +44,7 @@ alyrata_scaff_1_10000k-10500k.vcf.gz  518807  UKScandinavia_2n  LE_2n         21
 alyrata_scaff_1_10000k-10500k.vcf.gz  518807  CESiberia_2n      .             227336  pi      0.00749526  348202     46456290     3253866   383510
 alyrata_scaff_1_10000k-10500k.vcf.gz  518807  PUWS_4n           CESiberia_2n  221210  Dxy     0.00954623  818512     85741872     8976982   1037926
 
-# took 5.2s
+# took 4.6s
 ```
 
 Several things to note:
@@ -75,7 +75,7 @@ AL5G20950  183     UKScandinavia_2n  CESiberia_2n  95     Dxy     0.00502513
 AL5G20950  183     UKScandinavia_2n  PUWS_4n       96     Dxy     0.00531701
 # . . . output for other genes follows
 
-# took 3.3s
+# took 2.9s
 ```
 
 ### Special case: numerous very short BED entries (e.g. single sites)
@@ -94,7 +94,7 @@ awk -v OFS="\t" '$5==4 { sub(/:[0-9]+$/, "", $4); print $0 }' degeneracy-all-sit
 piawka -v ../alyrata_scaff_1_10000k-10500k.vcf.gz -g ../groups.tsv -B zerofolds.bed -j 5
 piawka -v ../alyrata_scaff_1_10000k-10500k.vcf.gz —g ../groups.tsv -B fourfolds.bed -j 5
 
-# very long output; last stage takes 1.8s for zerofolds.bed
+# very long output; last stage takes 1.7s for zerofolds.bed
 ```
 
 > To generate output for every single site separately, add the `--persite` argument.
